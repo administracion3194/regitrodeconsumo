@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F766E">
+<title>Registro de consumos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --surface: #FFFFFF;
+    --surface-soft: #FAF8F3;
+    --text: #1F2937;
+    --text-muted: #6B7280;
+    --text-light: #9CA3AF;
+    --accent: #0F766E;
+    --accent-dark: #115E59;
+    --accent-light: #CCFBF1;
+    --accent-soft: #F0FDFA;
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --success: #059669;
+    --success-bg: #D1FAE5;
+    --error: #DC2626;
+    --error-bg: #FEE2E2;
+    --warning-bg: #FEF3C7;
+    --warning: #92400E;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px 16px 80px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 18px 0 22px;
+  }
+  .header h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 30px;
+    margin: 0 0 2px;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .header .stamp {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input[type="text"], input[type="number"], input[type="search"], select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-light);
+  }
+  select {
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%228%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20fill%3D%22%236B7280%22%20d%3D%22M6%208L0%200h12z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  /* Segmented control for tipo */
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .seg-btn {
+    padding: 10px 8px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* Persona autocomplete */
+  .autocomplete { position: relative; }
+  .autocomplete-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .autocomplete-list.open { display: block; }
+  .autocomplete-item {
+    padding: 12px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item.highlight { background: var(--accent-soft); }
+  .autocomplete-item .nombre { font-weight: 500; font-size: 15px; }
+  .autocomplete-item .tipo-tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .empty-list { padding: 16px; color: var(--text-light); text-align: center; font-size: 14px; }
+
+  /* Consumos */
+  .consumos-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .consumo-row {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .consumo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .consumo-tipo {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--accent-dark);
+  }
+  .remove-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-light);
+    font-size: 20px;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .remove-btn:active { background: var(--error-bg); color: var(--error); }
+  .consumo-row textarea {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    margin-bottom: 8px;
+    resize: vertical;
+  }
+  .consumo-meta { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+  .consumo-meta label {
+    margin-bottom: 4px;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 500;
+    font-size: 11px;
+  }
+  .consumo-meta input { padding: 8px 10px; font-size: 14px; }
+
+  .add-consumo-wrap { display: flex; gap: 8px; align-items: stretch; }
+  .add-consumo-wrap select { flex: 1; }
+  .add-btn {
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    border: 1px solid var(--accent-light);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .add-btn:active { background: var(--accent-light); }
+
+  /* Total */
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    margin-top: 8px;
+  }
+  .total-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .total-value { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* Signature pad */
+  .sig-wrap {
+    position: relative;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    overflow: hidden;
+  }
+  #sig-pad { display: block; width: 100%; height: 140px; touch-action: none; cursor: crosshair; }
+  .sig-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--text-light);
+    font-size: 13px;
+    pointer-events: none;
+    font-style: italic;
+  }
+  .sig-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 8px;
+    text-decoration: underline;
+  }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s;
+    margin-top: 4px;
+  }
+  .submit-btn:active { background: var(--accent-dark); }
+  .submit-btn:disabled { background: var(--text-light); cursor: not-allowed; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 16px;
+    right: 16px;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    z-index: 200;
+    transform: translateY(120%);
+    transition: transform 0.25s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.success { background: var(--success); color: white; }
+  .toast.error { background: var(--error); color: white; }
+
+  /* Loading state */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(247, 244, 238, 0.85);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--accent-light);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-banner {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .status-banner.show { display: block; }
+  .status-banner.warning { background: var(--warning-bg); color: var(--warning); }
+  .status-banner.error { background: var(--error-bg); color: var(--error); }
+
+  /* Disabled cards when not loaded */
+  .disabled-card { opacity: 0.5; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Registro de consumos</h1>
+    <p>Administración interna · uso del personal</p>
+    <div class="stamp" id="now-stamp">—</div>
+  </div>
+
+  <div class="status-banner" id="status-banner"></div>
+
+  <!-- Persona -->
+  <div class="card">
+    <div class="field">
+      <label for="persona-input">Persona</label>
+      <div class="autocomplete">
+        <input type="search" id="persona-input" placeholder="Buscar por nombre o ID..." autocomplete="off">
+        <div class="autocomplete-list" id="persona-list"></div>
+      </div>
+    </div>
+
+    <div class="field" id="tipo-field">
+      <label>Tipo</label>
+      <div class="segmented" id="tipo-segmented">
+        <button type="button" class="seg-btn" data-tipo="Funcionario">Funcionario</button>
+        <button type="button" class="seg-btn" data-tipo="Residente">Residente</button>
+        <button type="button" class="seg-btn" data-tipo="Familiar">Familiar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ubicación -->
+  <div class="card">
+    <div class="field" style="margin-bottom: 0;">
+      <label for="ubicacion">Lugar donde se realizó el consumo</label>
+      <select id="ubicacion">
+        <option value="">Seleccionar lugar...</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Consumos -->
+  <div class="card">
+    <label>Consumos</label>
+    <div class="consumos-list" id="consumos-list"></div>
+
+    <div class="add-consumo-wrap">
+      <select id="consumo-tipo-select">
+        <option value="">Tipo de consumo...</option>
+      </select>
+      <button type="button" class="add-btn" id="add-consumo-btn">+ Agregar</button>
+    </div>
+
+    <div class="total-line">
+      <span class="total-label">Total</span>
+      <span class="total-value" id="total-value">$0</span>
+    </div>
+  </div>
+
+  <!-- Firma -->
+  <div class="card">
+    <label>Firma</label>
+    <div class="sig-wrap">
+      <canvas id="sig-pad" width="600" height="280"></canvas>
+      <span class="sig-hint" id="sig-hint">Firme aquí con el dedo</span>
+    </div>
+    <div class="sig-actions">
+      <button type="button" class="link-btn" id="clear-sig">Limpiar firma</button>
+    </div>
+  </div>
+
+  <button type="button" class="submit-btn" id="submit-btn">Registrar consumo</button>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loading"><div class="spinner"></div></div>
+
+<script>
+  // ============================================================
+  //  CONFIGURACIÓN: pegar aquí la URL del Web App de Apps Script
+  // ============================================================
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOKGnktAgZ8fIBML4-fPYvb4QuEEZDrKolxyDlTAaxoP2K8dM0wEbkvYMrxFuo3BlHVA/exec";
+
+  // Estado de la app
+  const state = {
+    personas: [],
+    ubicaciones: [],
+    tiposConsumo: [],
+    personaSeleccionada: null,
+    tipo: null,
+    consumos: [],
+    firmaEmpty: true,
+    submitting: false
+  };
+
+  // Helpers
+  const $ = (id) => document.getElementById(id);
+  const fmtMoney = (n) => "$" + Math.round(n).toLocaleString("es-CO");
+
+  function updateStamp() {
+    $("now-stamp").textContent = new Date().toLocaleString("es-CO", {
+      dateStyle: "medium", timeStyle: "short"
+    });
+  }
+  updateStamp();
+  setInterval(updateStamp, 30000);
+
+  // -----------------------------------------------------------
+  // Carga inicial: trae personas, ubicaciones, tipos de consumo
+  // -----------------------------------------------------------
+  async function cargarConfiguracion() {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PEGAR_AQUI")) {
+      mostrarBanner("warning", "⚠ Falta configurar la URL del Apps Script en index.html (línea ~286).");
+      return;
+    }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?action=config");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      state.personas = data.personas || [];
+      state.ubicaciones = data.ubicaciones || [];
+      state.tiposConsumo = data.tiposConsumo || [];
+      llenarUbicaciones();
+      llenarTiposConsumo();
+    } catch (err) {
+      mostrarBanner("error", "No se pudo cargar la configuración. Revise la conexión o la URL del Apps Script.");
+      console.error(err);
+    }
+  }
+
+  function mostrarBanner(tipo, mensaje) {
+    const b = $("status-banner");
+    b.className = "status-banner show " + tipo;
+    b.textContent = mensaje;
+  }
+
+  function llenarUbicaciones() {
+    const sel = $("ubicacion");
+    state.ubicaciones.forEach(u => {
+      const opt = document.createElement("option");
+      opt.value = u;
+      opt.textContent = u;
+      sel.appendChild(opt);
+    });
+  }
+
+  function llenarTiposConsumo() {
+    const sel = $("consumo-tipo-select");
+    state.tiposConsumo.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      sel.appendChild(opt);
+    });
+  }
+
+  // -----------------------------------------------------------
+  // Autocompletado de personas
+  // -----------------------------------------------------------
+  const personaInput = $("persona-input");
+  const personaList = $("persona-list");
+
+  personaInput.addEventListener("focus", () => renderPersonaList(personaInput.value));
+  personaInput.addEventListener("input", () => {
+    state.personaSeleccionada = null;
+    renderPersonaList(personaInput.value);
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".autocomplete")) personaList.classList.remove("open");
+  });
+
+  function renderPersonaList(query) {
+    const q = (query || "").toLowerCase().trim();
+    const filtradas = state.personas.filter(p =>
+      p.nombre.toLowerCase().includes(q) ||
+      String(p.id).toLowerCase().includes(q)
+    ).slice(0, 50);
+
+    personaList.innerHTML = "";
+    if (filtradas.length === 0) {
+      personaList.innerHTML = '<div class="empty-list">Sin coincidencias</div>';
+    } else {
+      filtradas.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "autocomplete-item";
+        item.innerHTML = `
+          <div>
+            <div class="nombre">${escapeHtml(p.nombre)}</div>
+            <div style="font-size:12px;color:var(--text-light);">ID: ${escapeHtml(String(p.id))}</div>
+          </div>
+          <span class="tipo-tag">${escapeHtml(p.tipo || "—")}</span>
+        `;
+        item.addEventListener("click", () => seleccionarPersona(p));
+        personaList.appendChild(item);
+      });
+    }
+    personaList.classList.add("open");
+  }
+
+  function seleccionarPersona(p) {
+    state.personaSeleccionada = p;
+    personaInput.value = `${p.nombre}  ·  ID ${p.id}`;
+    personaList.classList.remove("open");
+    if (p.tipo) setTipo(p.tipo);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  // -----------------------------------------------------------
+  // Tipo (segmented control)
+  // -----------------------------------------------------------
+  document.querySelectorAll(".seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => setTipo(btn.dataset.tipo));
+  });
+  function setTipo(tipo) {
+    state.tipo = tipo;
+    document.querySelectorAll(".seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tipo === tipo);
+    });
+  }
+
+  // -----------------------------------------------------------
+  // Consumos (multi-row)
+  // -----------------------------------------------------------
+  $("add-consumo-btn").addEventListener("click", () => {
+    const sel = $("consumo-tipo-select");
+    const tipo = sel.value;
+    if (!tipo) {
+      mostrarToast("error", "Seleccione un tipo de consumo primero.");
+      return;
+    }
+    state.consumos.push({
+      id: Date.now() + Math.random(),
+      tipo: tipo,
+      descripcion: "",
+      cantidad: 1,
+      valor: 0
+    });
+    sel.value = "";
+    renderConsumos();
+  });
+
+  function renderConsumos() {
+    const list = $("consumos-list");
+    list.innerHTML = "";
+
+    if (state.consumos.length === 0) {
+      list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-light);font-size:13px;background:var(--surface-soft);border-radius:var(--radius-sm);border:1px dashed var(--border);">Aún no hay consumos. Use el selector de abajo para agregar uno.</div>';
+    }
+
+    state.consumos.forEach((c) => {
+      const row = document.createElement("div");
+      row.className = "consumo-row";
+      row.innerHTML = `
+        <div class="consumo-header">
+          <span class="consumo-tipo">${escapeHtml(c.tipo)}</span>
+          <button type="button" class="remove-btn" data-id="${c.id}" aria-label="Eliminar">×</button>
+        </div>
+        <textarea placeholder="Detalle (ej. plato del día, marca, sabor...)" data-field="descripcion" data-id="${c.id}">${escapeHtml(c.descripcion)}</textarea>
+        <div class="consumo-meta">
+          <div>
+            <label>Cantidad</label>
+            <input type="number" min="1" step="1" value="${c.cantidad}" inputmode="numeric" data-field="cantidad" data-id="${c.id}">
+          </div>
+          <div>
+            <label>Valor unitario ($)</label>
+            <input type="number" min="0" step="100" value="${c.valor}" inputmode="numeric" data-field="valor" data-id="${c.id}">
+          </div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+
+    // Bind events
+    list.querySelectorAll(".remove-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.consumos = state.consumos.filter(c => String(c.id) !== btn.dataset.id);
+        renderConsumos();
+      });
+    });
+    list.querySelectorAll("[data-field]").forEach(el => {
+      el.addEventListener("input", () => {
+        const c = state.consumos.find(x => String(x.id) === el.dataset.id);
+        if (!c) return;
+        const field = el.dataset.field;
+        c[field] = field === "descripcion" ? el.value : Number(el.value) || 0;
+        actualizarTotal();
+      });
+    });
+
+    actualizarTotal();
+  }
+
+  function actualizarTotal() {
+    const total = state.consumos.reduce((s, c) => s + (c.cantidad * c.valor), 0);
+    $("total-value").textContent = fmtMoney(total);
+  }
+
+  renderConsumos();
+
+  // -----------------------------------------------------------
+  // Pad de firma
+  // -----------------------------------------------------------
+  const canvas = $("sig-pad");
+  const ctx = canvas.getContext("2d");
+  const sigHint = $("sig-hint");
+  let drawing = false;
+
+  function ajustarCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    ctx.scale(ratio, ratio);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "#1F2937";
+  }
+  ajustarCanvas();
+  window.addEventListener("resize", () => {
+    // Preserve content on resize would be complex; just clear
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ajustarCanvas();
+    state.firmaEmpty = true;
+    sigHint.style.display = "block";
+  });
+
+  function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+  }
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    state.firmaEmpty = false;
+    sigHint.style.display = "none";
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function end() { drawing = false; }
+
+  canvas.addEventListener("mousedown", start);
+  canvas.addEventListener("mousemove", move);
+  canvas.addEventListener("mouseup", end);
+  canvas.addEventListener("mouseleave", end);
+  canvas.addEventListener("touchstart", start, { passive: false });
+  canvas.addEventListener("touchmove", move, { passive: false });
+  canvas.addEventListener("touchend", end);
+
+  $("clear-sig").addEventListener("click", () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    state.firmaEmpty = true;
+    sigHint.style.display = "block";
+  });
+
+  // -----------------------------------------------------------
+  // Envío
+  // -----------------------------------------------------------
+  $("submit-btn").addEventListener("click", enviar);
+
+  function mostrarToast(tipo, mensaje) {
+    const t = $("toast");
+    t.className = "toast show " + tipo;
+    t.textContent = mensaje;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  function validar() {
+    if (!state.personaSeleccionada) return "Seleccione una persona de la lista.";
+    if (!state.tipo) return "Indique el tipo (Funcionario, Residente o Familiar).";
+    if (!$("ubicacion").value) return "Seleccione el lugar del consumo.";
+    if (state.consumos.length === 0) return "Agregue al menos un consumo.";
+    if (state.firmaEmpty) return "La firma es obligatoria.";
+    return null;
+  }
+
+  async function enviar() {
+    if (state.submitting) return;
+    const err = validar();
+    if (err) { mostrarToast("error", err); return; }
+
+    const payload = {
+      personaId: state.personaSeleccionada.id,
+      nombre: state.personaSeleccionada.nombre,
+      tipo: state.tipo,
+      ubicacion: $("ubicacion").value,
+      consumos: state.consumos.map(c => ({
+        tipo: c.tipo,
+        descripcion: c.descripcion || "",
+        cantidad: Number(c.cantidad) || 1,
+        valor: Number(c.valor) || 0
+      })),
+      firma: canvas.toDataURL("image/png")
+    };
+
+    state.submitting = true;
+    $("submit-btn").disabled = true;
+    $("loading").classList.add("show");
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Error desconocido");
+
+      mostrarToast("success", "✓ Registro guardado correctamente");
+      resetForm();
+    } catch (e) {
+      console.error(e);
+      mostrarToast("error", "No se pudo guardar. Intente de nuevo.");
+    } finally {
+      state.submitting = false;
+      $("submit-btn").disabled = false;
+      $("loading").classList.remove("show");
+    }
+  }
+
+  function resetForm() {
+    state.personaSeleccionada = null;
+    state.tipo = null;
+    state.consumos = [];
+    personaInput.value = "";
+    $("ubicacion").value = "";
+    document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    state.firmaEmpty = true;
+    sigHint.style.display = "block";
+    renderConsumos();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Iniciar
+  cargarConfiguracion();
+</script>
+
+</body>
+</html>
